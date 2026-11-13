@@ -27,6 +27,11 @@
   # use latest kernal package
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
+  # Dell UD22 dock: second video output uses a DL-6000 DisplayLink chip that
+  # needs the proprietary driver + EVDI virtual-display kernel module.
+  services.xserver.videoDrivers = [ "displaylink" "modesetting" ];
+  systemd.services.dlm.wantedBy = [ "graphical.target" ];
+
   boot.initrd.luks.devices."luks-ec7d83b0-dbc5-4e46-acf3-791cccbbc4e9".device = "/dev/disk/by-uuid/ec7d83b0-dbc5-4e46-acf3-791cccbbc4e9";
 
   systemd.services.greetd.after = [ "plymouth-quit.service" "plymouth-quit-wait.service" ];
@@ -126,7 +131,7 @@
   # Temporary wrapper to hide niri 'deprecated' ouput until an upstream fix
   programs.niri.package =
   let
-    base = inputs.niri.packages.${pkgs.stdenv.hostPlatform.system}.niri-stable; 
+    base = inputs.niri.packages.${pkgs.stdenv.hostPlatform.system}.niri-unstable;
   in
   (pkgs.symlinkJoin {
     name = "niri-quiet-session";
