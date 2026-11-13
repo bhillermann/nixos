@@ -91,6 +91,18 @@
       ];
     };
 
+    window-rules = [
+      {
+        geometry-corner-radius = let r = 8.0; in {
+          top-left = r;
+          top-right = r;
+          bottom-left = r;
+          bottom-right = r;
+        };
+        clip-to-geometry = true;
+      }
+    ];
+
     prefer-no-csd = true;
     screenshot-path = "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png";
 
