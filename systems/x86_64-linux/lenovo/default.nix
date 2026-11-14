@@ -121,7 +121,7 @@
   services.gvfs.enable = true; 
 
   # services.desktopManager.plasma6.enable = true;
-  programs.noctalia-greeter = {
+  services.displayManager.noctalia-greeter = {
     enable = true;
   };
 
