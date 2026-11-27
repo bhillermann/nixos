@@ -23,6 +23,8 @@
     vlc
     mpv
     thunar
+    calibre
+    wtype
   ];
 
   # enable core cli packages and settings
@@ -88,6 +90,18 @@
         { proportion = 1.0 / 3.0; }
       ];
     };
+
+    window-rules = [
+      {
+        geometry-corner-radius = let r = 8.0; in {
+          top-left = r;
+          top-right = r;
+          bottom-left = r;
+          bottom-right = r;
+        };
+        clip-to-geometry = true;
+      }
+    ];
 
     prefer-no-csd = true;
     screenshot-path = "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png";
@@ -174,6 +188,12 @@
       "XF86MonBrightnessDown".action.spawn-sh = [ "noctalia msg brightness-down" ];
       "XF86KbdBrightnessUp".action.spawn = [ "brightnessctl" "-d" "smc::kbd_backlight" "set" "10%+" ];
       "XF86KbdBrightnessDown".action.spawn = [ "brightnessctl" "-d" "smc::kbd_backlight" "set" "10%-" ];
+
+      # Pressing the key normally simulates typing '='
+      "Ctrl+Alt+Tab".action.spawn = [ "wtype" "=" ];
+
+      # Pressing Shift + the key simulates typing '+'
+      "Shift+Ctrl+Alt+Tab".action.spawn = [ "wtype" "+" ];
     };
   };
 
