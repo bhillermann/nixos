@@ -102,12 +102,49 @@
         group = "users";
         mode = "0600";
       };
+      tailscaleAuth = {
+        reference = "op://nixos-services/tailscale_wsl/password";
+        mode = "0640";
+      };
     };
   };
 
   wsl.enable = true;
   wsl.defaultUser = "brendon";
   wsl.interop.register = true;
+
+  # Enable tailscale
+  services.tailscale = {
+    enable = true;
+    authKeyFile = "${config.services.onepassword-secrets.secretPaths.tailscaleAuth}";
+  };
+
+  # Force tailscaled to start after opnix runs
+  systemd.services.tailscaled = {
+    after = [ "${config.systemd.services.opnix-secrets.name}.service" ];
+    # requires = [ "${config.systemd.services.opnix-secrets.name}.service" ];
+  };
+
+  # Open ports in the firewall.
+  networking.nftables.enable = true;
+  networking.firewall = {
+    enable = true;
+    allowedTCPPorts = [
+      22
+      5432
+    ];
+    trustedInterfaces = [ config.services.tailscale.interfaceName ];
+    allowedUDPPorts = [ config.services.tailscale.port ];
+  };
+
+  systemd.services.tailscaled.serviceConfig.Environment = [
+    "TS_DEBUG_FIREWALL_MODE=nftables"
+  ];
+
+  # List services that you want to enable:
+
+  # Enable the OpenSSH daemon.
+  services.openssh.enable = true;
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
