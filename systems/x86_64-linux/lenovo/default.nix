@@ -67,11 +67,13 @@
       # ignores flake-declared substituters for untrusted invocations, so pin it
       # here to avoid compiling codex from source.
       "https://cache.numtide.com"
+      "https://niri.cachix.org"
     ];
     trusted-public-keys = [
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+      "niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964="
     ];
     experimental-features = [
       "nix-command"
@@ -125,28 +127,16 @@
     enable = true;
   };
 
-  # Niri scrollable tiling Wayland compositor (alternative session in SDDM).
-  programs.niri.enable = true;
-
-  # Temporary wrapper to hide niri 'deprecated' ouput until an upstream fix
-  programs.niri.package =
-  let
-    base = inputs.niri.packages.${pkgs.stdenv.hostPlatform.system}.niri-unstable;
-  in
-  (pkgs.symlinkJoin {
-    name = "niri-quiet-session";
-    paths = [ base ];
-    passthru = { inherit (base.passthru) providedSessions; };
-    postBuild = ''
-      rm $out/bin/niri-session
-      sed -e 's|systemctl --user import-environment|& 2>/dev/null|' \
-          -e 's|dbus-update-activation-environment --all|& 2>/dev/null|' \
-          ${base}/bin/niri-session > $out/bin/niri-session
-      chmod +x $out/bin/niri-session
-    '';
-  }) // {
-    inherit (base) cargoBuildNoDefaultFeatures cargoBuildFeatures;
+  # XDG Desktop Portal: required for file-chooser dialogs in browsers on Wayland.
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    config.common.default = [ "gtk" ];
   };
+
+  # Niri scrollable tiling Wayland compositor.
+  programs.niri.enable = true;
+  programs.niri.package = inputs.niri.packages.${pkgs.stdenv.hostPlatform.system}.niri-unstable;
 
   # Disable niri's polkit service so noctalia can handle it
   systemd.user.services.niri-flake-polkit.enable = false;
