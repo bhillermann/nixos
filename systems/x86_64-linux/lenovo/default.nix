@@ -95,6 +95,10 @@
   programs.xfconf.enable = true;
   services.tumbler.enable = true;
 
+  # Unlock the keyring at login so Tether can verify paired devices.
+  services.gnome.gnome-keyring.enable = true;
+  security.pam.services.greetd.enableGnomeKeyring = true;
+
   # Enable networking
   networking.networkmanager.enable = true;
 
