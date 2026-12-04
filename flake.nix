@@ -69,6 +69,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Tether: Apple Continuity features (iMessage, clipboard sync, notifications) on Linux.
+    tether.url = "github:zackb/tether";
+
   };
 
   outputs =
@@ -98,6 +101,7 @@
         noctalia.nixosModules.default
         noctalia-greeter.nixosModules.default
         stylix.nixosModules.stylix
+        tether.nixosModules.default
       ];
 
       # Add a module to a specific host.

@@ -120,7 +120,8 @@
   # You can disable this if you're only using the Wayland session.
   services.xserver.enable = false;
   services.udisks2.enable = true;
-  services.gvfs.enable = true; 
+  services.gvfs.enable = true;
+  services.usbmuxd.enable = true;
 
   # services.desktopManager.plasma6.enable = true;
   services.displayManager.noctalia-greeter = {
@@ -268,6 +269,33 @@
   # Enable touchpad support (enabled default in most desktopManager).
   # services.xserver.libinput.enable = true;
 
+  # Bluetooth (required by Tether for iPhone pairing).
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = true;
+  };
+
+  # Tether needs BlueZ's experimental bearer API (LE transport) — must be set before pairing.
+  systemd.services.bluetooth.serviceConfig.ExecStart = lib.mkForce [
+    ""
+    "${pkgs.bluez}/libexec/bluetooth/bluetoothd --experimental"
+  ];
+
+  # Avahi mDNS (required by Tether for WiFi discovery).
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    openFirewall = true;
+  };
+
+  # Tether: Apple Continuity features on Linux.
+  programs.tether = {
+    enable = true;
+    bluetooth.enable = true;
+    wifi.enable = true;
+    wifi.openFirewall = true;
+  };
+
   # Enable ZSH for all users
   programs.zsh.enable = true;
   users.defaultUserShell = pkgs.zsh;
@@ -311,6 +339,8 @@
     wget
     xwayland-satellite
     sbctl
+    libimobiledevice
+    ifuse
   ];
 
   # Enable 1Password CLI and GUI

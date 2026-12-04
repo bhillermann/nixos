@@ -23,6 +23,7 @@
     vlc
     mpv
     thunar
+    ristretto
     calibre
     wtype
   ];
