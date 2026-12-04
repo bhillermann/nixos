@@ -345,6 +345,7 @@
     sbctl
     libimobiledevice
     ifuse
+    ntfs3g
   ];
 
   # Enable 1Password CLI and GUI
