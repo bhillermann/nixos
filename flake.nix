@@ -41,18 +41,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # db-nvrmap install
-    db-nvrmap = {
-      url = "github:bhillermann/db-ensym";
-    };
-
-    # trade-analysis install
-    trade-analysis.url = "github:bhillermann/trade_analysis";
-
-    # title-search cli install
-    title-search.url = "github:bhillermann/title-search?ref=refs/tags/v0.9-cli";
-
-    # Coding agents (Claude Code, Codex, ...) from numtide's monorepo.
+   # Coding agents (Claude Code, Codex, ...) from numtide's monorepo.
     # No `follows` on nixpkgs: numtide recommends against it so their binary
     # cache keeps hitting (packages are built against their pinned nixpkgs).
     llm-agents.url = "github:numtide/llm-agents.nix";
@@ -71,6 +60,19 @@
 
     # Tether: Apple Continuity features (iMessage, clipboard sync, notifications) on Linux.
     tether.url = "github:zackb/tether";
+
+    ## Vegetation Link Tools
+    # db-nvrmap install
+    db-nvrmap.url = "github:bhillermann/db-ensym";
+
+    # trade-analysis install
+    trade-analysis.url = "github:bhillermann/trade_analysis";
+
+    # title-search cli install
+    title-search.url = "github:bhillermann/title-search?ref=refs/tags/v0.9-cli";
+
+    # vicmap-database
+    vicmap-database.url = "github:bhillermann/vicmap-database/68492c96f9ba5664c665adc1a12d4f75ea795987";
 
   };
 
