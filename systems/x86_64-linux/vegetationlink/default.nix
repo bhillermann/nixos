@@ -27,6 +27,7 @@ in
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
+    inputs.vicmap-database.nixosModules.default
   ];
 
   # Bootloader.
@@ -283,6 +284,18 @@ in
   ## setup CS Docs folder as 'cs-docs'
   ## setup GIS folder as 'gis'
 
+  # Setup vicmap-database service
+  services.vicmap-database = {
+    enable = true;
+    opnix.enable = true;
+    opnix.references = {
+      vicmapDatabaseO365AuthId     = "op://nixos-services/vicmap_database_365_credentials/username";
+      vicmapDatabaseO365AuthSecret = "op://nixos-services/vicmap_database_365_credentials/password";
+      vicmapDatabaseTenantId       = "op://nixos-services/vicmap_database_365_credentials/tenant_id";
+    };
+    operators = [ "brendon" ];
+  };
+
   # sync VegLink Landowner layer from posgis instance to shapefile for others to use
   systemd.timers."landowner_sync" = {
     wantedBy = [ "timers.target" ];
@@ -327,6 +340,7 @@ in
         5432
         8080
         8100
+        49374
       ];
     trustedInterfaces = [ config.services.tailscale.interfaceName ];
     allowedUDPPorts = [ config.services.tailscale.port ];
