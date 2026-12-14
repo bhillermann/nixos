@@ -13,6 +13,8 @@
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
+    ./server.nix
+    ./hermes.nix
   ];
 
   boot = {

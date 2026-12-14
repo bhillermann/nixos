@@ -61,6 +61,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Hermes Agent (Nous Research). No `follows`: built against its own pinned nixpkgs.
+    hermes-agent.url = "github:NousResearch/hermes-agent";
+
   };
 
   outputs =
@@ -78,6 +81,7 @@
 
       systems.hosts.macbook.modules = with inputs; [
         opnix.nixosModules.default
+        hermes-agent.nixosModules.default
         niri.nixosModules.niri
         noctalia.nixosModules.default
         stylix.nixosModules.stylix
