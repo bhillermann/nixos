@@ -178,10 +178,9 @@
     "brcmfmac"
   ];
 
-  nixpkgs.config.permittedInsecurePackages = [
-    "broadcom-sta-6.30.223.271-59-6.12.103"
-    "broadcom-sta-6.30.223.271-59-6.12.97"
-  ];
+  # broadcom-sta's name embeds the kernel version, so a version list breaks on
+  # every 6.12.x bump; allow it by name instead.
+  nixpkgs.config.allowInsecurePredicate = pkg: lib.getName pkg == "broadcom-sta";
 
   hardware.enableRedistributableFirmware = true;
 
