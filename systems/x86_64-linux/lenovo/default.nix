@@ -10,12 +10,27 @@
       ./hardware-configuration.nix
     ];
 
-  # Bootloader.
-  boot.loader.systemd-boot.enable = true;
+  # Bootloader: lanzaboote signs UKIs with the sbctl keys for Secure Boot.
+  boot.loader.systemd-boot.enable = lib.mkForce false;
   boot.loader.efi.canTouchEfiVariables = true;
+  boot.lanzaboote = {
+    enable = true;
+    pkiBundle = "/var/lib/sbctl";
+  };
+
+  # TPM2 unlock of both LUKS volumes (root and swap, for hibernate resume); passphrase stays as fallback.
+  boot.initrd.availableKernelModules = [ "tpm_tis" "tpm_crb" ];
+  boot.initrd.luks.devices."luks-d2623a8c-8bae-4f5d-9d52-a87a0b6b119c".crypttabExtraOpts = [ "tpm2-device=auto" ];
+  boot.initrd.luks.devices."luks-ec7d83b0-dbc5-4e46-acf3-791cccbbc4e9".crypttabExtraOpts = [ "tpm2-device=auto" ];
+  security.tpm2.enable = true;
 
   # use latest kernal package
   boot.kernelPackages = pkgs.linuxPackages_latest;
+
+  # Dell UD22 dock: second video output uses a DL-6000 DisplayLink chip that
+  # needs the proprietary driver + EVDI virtual-display kernel module.
+  services.xserver.videoDrivers = [ "displaylink" "modesetting" ];
+  systemd.services.dlm.wantedBy = [ "graphical.target" ];
 
   boot.initrd.luks.devices."luks-ec7d83b0-dbc5-4e46-acf3-791cccbbc4e9".device = "/dev/disk/by-uuid/ec7d83b0-dbc5-4e46-acf3-791cccbbc4e9";
 
@@ -37,6 +52,7 @@
       "rd.udev.log_level=3"
       "udev.log_priority=3"
       "vt.global_cursor_default=0""quiet"
+      "pcie_aspm.policy=powersupersave"
     ];
   };
 
@@ -51,11 +67,13 @@
       # ignores flake-declared substituters for untrusted invocations, so pin it
       # here to avoid compiling codex from source.
       "https://cache.numtide.com"
+      "https://niri.cachix.org"
     ];
     trusted-public-keys = [
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+      "niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964="
     ];
     experimental-features = [
       "nix-command"
@@ -71,6 +89,15 @@
     clean.extraArgs = "--keep-since 4d --keep 3 --no-gcroots";
     flake = "/home/brendon/.nixos";
   };
+
+  # enable dconf for gtk apps
+  programs.dconf.enable = true;
+  programs.xfconf.enable = true;
+  services.tumbler.enable = true;
+
+  # Unlock the keyring at login so Tether can verify paired devices.
+  services.gnome.gnome-keyring.enable = true;
+  security.pam.services.greetd.enableGnomeKeyring = true;
 
   # Enable networking
   networking.networkmanager.enable = true;
@@ -96,34 +123,25 @@
   # Enable the X11 windowing system.
   # You can disable this if you're only using the Wayland session.
   services.xserver.enable = false;
+  services.udisks2.enable = true;
+  services.gvfs.enable = true;
+  services.usbmuxd.enable = true;
 
   # services.desktopManager.plasma6.enable = true;
-  programs.noctalia-greeter = {
+  services.displayManager.noctalia-greeter = {
     enable = true;
   };
 
-  # Niri scrollable tiling Wayland compositor (alternative session in SDDM).
-  programs.niri.enable = true;
-
-  # Temporary wrapper to hide niri 'deprecated' ouput until an upstream fix
-  programs.niri.package =
-  let
-    base = inputs.niri.packages.${pkgs.stdenv.hostPlatform.system}.niri-stable; 
-  in
-  (pkgs.symlinkJoin {
-    name = "niri-quiet-session";
-    paths = [ base ];
-    passthru = { inherit (base.passthru) providedSessions; };
-    postBuild = ''
-      rm $out/bin/niri-session
-      sed -e 's|systemctl --user import-environment|& 2>/dev/null|' \
-          -e 's|dbus-update-activation-environment --all|& 2>/dev/null|' \
-          ${base}/bin/niri-session > $out/bin/niri-session
-      chmod +x $out/bin/niri-session
-    '';
-  }) // {
-    inherit (base) cargoBuildNoDefaultFeatures cargoBuildFeatures;
+  # XDG Desktop Portal: required for file-chooser dialogs in browsers on Wayland.
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    config.common.default = [ "gtk" ];
   };
+
+  # Niri scrollable tiling Wayland compositor.
+  programs.niri.enable = true;
+  programs.niri.package = inputs.niri.packages.${pkgs.stdenv.hostPlatform.system}.niri-unstable;
 
   # Disable niri's polkit service so noctalia can handle it
   systemd.user.services.niri-flake-polkit.enable = false;
@@ -140,6 +158,13 @@
     image = ../../../assets/space.png;
     base16Scheme = "${pkgs.base16-schemes}/share/themes/catppuccin-mocha.yaml";
     polarity = "dark";
+    # GTK apps (thunar) fall back to bare hicolor without an icon theme; stylix copies this to home-manager.
+    icons = {
+      enable = true;
+      package = pkgs.papirus-icon-theme;
+      dark = "Papirus-Dark";
+      light = "Papirus-Light";
+    };
   };
 
 
@@ -152,6 +177,82 @@
 
   # Enable power-profiles-daemon (coordinates with Noctalia & KDE)
   services.power-profiles-daemon.enable = true;
+
+  # S0ix never engages on this firmware (s2idle drains ~0.9 W) and S3 hangs, so hibernate after 2h.
+  boot.resumeDevice = "/dev/mapper/luks-ec7d83b0-dbc5-4e46-acf3-791cccbbc4e9";
+  services.logind.settings.Login = {
+    HandleLidSwitch = "suspend-then-hibernate";
+    HandleLidSwitchExternalPower = "suspend";
+  };
+  systemd.sleep.settings.Sleep.HibernateDelaySec = "2h";
+
+  # After resume, DNS lookups jam all nsncd workers for ~10s and the lockscreen's passwd lookup queues behind them.
+  systemd.services.nscd.environment.NSNCD_IGNORE_HOSTS = "true";
+
+  # Hibernate at 5% instead of the HybridSleep default, which drained the battery to death in s2idle.
+  services.upower = {
+    enable = true;
+    criticalPowerAction = "Hibernate";
+    percentageLow = 20;
+    percentageCritical = 10;
+    percentageAction = 5;
+  };
+
+  # Sleep diagnostics: journalctl -k | grep -E "lenovo-pm|SLP_S0"
+  boot.extraModprobeConfig = ''
+    options intel_pmc_core warn_on_s0ix_failures=1
+  '';
+
+  systemd.services.pm-debug-instrumentation = {
+    description = "Enable kernel PM debug messages";
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      echo 1 > /sys/power/pm_debug_messages
+      # Set live too, since modprobe.d only applies at module load.
+      echo 1 > /sys/module/intel_pmc_core/parameters/warn_on_s0ix_failures || true
+    '';
+  };
+
+  powerManagement.powerDownCommands = ''
+    {
+      pmc=/sys/kernel/debug/pmc_core
+      slp=$(cat $pmc/slp_s0_residency_usec 2>/dev/null || echo 0)
+      energy=$(cat /sys/class/power_supply/BAT0/energy_now 2>/dev/null || echo 0)
+      echo "$(date +%s) $energy $slp" > /run/lenovo-pm-presleep
+      echo "lenovo-pm: pre-sleep energy_uwh=$energy slp_s0_us=$slp bat=$(cat /sys/class/power_supply/BAT0/status) lid=$(${pkgs.gawk}/bin/awk '{print $2}' /proc/acpi/button/lid/LID0/state)" > /dev/kmsg
+      if [ -r $pmc/substate_residencies ]; then
+        tail -n +2 $pmc/substate_residencies | while read -r name val; do
+          echo "lenovo-pm: pre-sleep $name=$val" > /dev/kmsg
+        done
+      fi
+    } || true
+  '';
+
+  powerManagement.resumeCommands = ''
+    {
+      pmc=/sys/kernel/debug/pmc_core
+      slp=$(cat $pmc/slp_s0_residency_usec 2>/dev/null || echo 0)
+      energy=$(cat /sys/class/power_supply/BAT0/energy_now 2>/dev/null || echo 0)
+      if [ -r /run/lenovo-pm-presleep ]; then
+        read t0 e0 s0 < /run/lenovo-pm-presleep
+        ${pkgs.gawk}/bin/awk -v t0="$t0" -v t1="$(date +%s)" -v e0="$e0" -v e1="$energy" -v s0="$s0" -v s1="$slp" 'BEGIN {
+          dt = t1 - t0; if (dt < 1) dt = 1;
+          dwh = (e0 - e1) / 1e6;
+          printf "lenovo-pm: post-sleep slept=%dm%02ds used=%.2fWh avg=%.2fW s0ix_residency=%.1f%%\n", dt/60, dt%60, dwh, dwh / (dt/3600), (s1 - s0) / (dt * 1e6) * 100
+        }' > /dev/kmsg
+      fi
+      echo "lenovo-pm: post-sleep energy_uwh=$energy slp_s0_us=$slp bat=$(cat /sys/class/power_supply/BAT0/status)" > /dev/kmsg
+      if [ -r $pmc/substate_residencies ]; then
+        tail -n +2 $pmc/substate_residencies | while read -r name val; do
+          echo "lenovo-pm: post-sleep $name=$val" > /dev/kmsg
+        done
+      fi
+    } || true
+  '';
 
   # Enable sound with pipewire.
   services.pulseaudio.enable = false;
@@ -171,6 +272,33 @@
 
   # Enable touchpad support (enabled default in most desktopManager).
   # services.xserver.libinput.enable = true;
+
+  # Bluetooth (required by Tether for iPhone pairing).
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = true;
+  };
+
+  # Tether needs BlueZ's experimental bearer API (LE transport) — must be set before pairing.
+  systemd.services.bluetooth.serviceConfig.ExecStart = lib.mkForce [
+    ""
+    "${pkgs.bluez}/libexec/bluetooth/bluetoothd --experimental"
+  ];
+
+  # Avahi mDNS (required by Tether for WiFi discovery).
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    openFirewall = true;
+  };
+
+  # Tether: Apple Continuity features on Linux.
+  programs.tether = {
+    enable = true;
+    bluetooth.enable = true;
+    wifi.enable = true;
+    wifi.openFirewall = true;
+  };
 
   # Enable ZSH for all users
   programs.zsh.enable = true;
@@ -214,6 +342,10 @@
     vim
     wget
     xwayland-satellite
+    sbctl
+    libimobiledevice
+    ifuse
+    ntfs3g
   ];
 
   # Enable 1Password CLI and GUI

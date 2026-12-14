@@ -46,7 +46,10 @@ let
     cmd = data.get("tool_input", {}).get("command", "")
     cwd = os.path.realpath(data.get("cwd", ""))
 
-    m = re.match(r"^\s*cd\s+(['\"]?)([^'\"\s;&|]+)\1\s*(&&|;)\s*", cmd)
+    with open("/tmp/strip-cd.log", "a") as f:
+        f.write(json.dumps({"cwd": data.get("cwd"), "cmd": cmd[:120]}) + "\n")
+
+    m = re.match(r"^[ \t]*cd\s+(['\"]?)([^'\"\s;&|]+)\1[ \t]*(&&|;|\n)\s*", cmd)
     if m and os.path.realpath(os.path.expanduser(m.group(2))) == cwd:
         new_cmd = cmd[m.end():]
         out = {
@@ -90,7 +93,7 @@ in
   # over GSD's installed settings.json and gsd-core's base defaults.
   programs.claude-code.settings = {
     includeCoAuthoredBy = false;
-    model = "claude-opus-4-6[1m]";
+    model = "opus";
     tui = "fullscreen";
     statusLine = {
       type = "command";

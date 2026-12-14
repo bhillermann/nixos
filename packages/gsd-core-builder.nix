@@ -20,11 +20,11 @@
 }:
 
 let
-  version = "1.13.0";
+  version = "1.19.0";
 
   src = pkgs.fetchurl {
     url = "https://registry.npmjs.org/@opengsd/gsd-core/-/gsd-core-${version}.tgz";
-    hash = "sha256-+TXEf/WaEgBxofZYjCDBeh8AITRuxtSi7wIRusqzOho=";
+    hash = "sha256-CgW26wDKjBrJIAKES53EzioBVGVQqvI4f+cpeuw6TTI=";
   };
 in
 pkgs.runCommand "gsd-core-${runtime}-${version}"

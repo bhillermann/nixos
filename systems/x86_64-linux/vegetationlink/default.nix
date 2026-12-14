@@ -1,7 +1,7 @@
 # Edit this configuration file to define what should be installed on
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
-{ config, pkgs, ... }:
+{ inputs, config, pkgs, ... }:
 
 let
   postgresUser = "gisuser";
@@ -27,6 +27,7 @@ in
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
+    inputs.vicmap-database.nixosModules.default
   ];
 
   # Bootloader.
@@ -212,10 +213,13 @@ in
   nixpkgs.config.allowUnfree = true;
 
   # Enable flakes
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
+  nix.settings = {
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+    trusted-users = [ "@wheel" ];
+  };
 
   # List packages installed in system profile. To search, run:
   # $ nix search wget
@@ -280,6 +284,18 @@ in
   ## setup CS Docs folder as 'cs-docs'
   ## setup GIS folder as 'gis'
 
+  # Setup vicmap-database service
+  services.vicmap-database = {
+    enable = true;
+    opnix.enable = true;
+    opnix.references = {
+      vicmapDatabaseO365AuthId     = "op://nixos-services/vicmap_database_365_credentials/username";
+      vicmapDatabaseO365AuthSecret = "op://nixos-services/vicmap_database_365_credentials/password";
+      vicmapDatabaseTenantId       = "op://nixos-services/vicmap_database_365_credentials/tenant_id";
+    };
+    operators = [ "brendon" ];
+  };
+
   # sync VegLink Landowner layer from posgis instance to shapefile for others to use
   systemd.timers."landowner_sync" = {
     wantedBy = [ "timers.target" ];
@@ -324,6 +340,7 @@ in
         5432
         8080
         8100
+        49374
       ];
     trustedInterfaces = [ config.services.tailscale.interfaceName ];
     allowedUDPPorts = [ config.services.tailscale.port ];
