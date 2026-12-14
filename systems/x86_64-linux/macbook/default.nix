@@ -224,7 +224,25 @@
   services.xserver.enable = false;
 
   # Enable the KDE Plasma Desktop Environment (kept as fallback session).
-  services.displayManager.sddm.enable = true;
+  services.displayManager.sddm = {
+    enable = true;
+    wayland.enable = true;
+    theme = "where_is_my_sddm_theme";
+    extraPackages = [
+      (pkgs.where-is-my-sddm-theme.override {
+        themeConfig.General = {
+          background = "${../../../assets/space.png}";
+          backgroundFill = "#1e1e2e";
+          backgroundFillMode = "aspect";
+          basicTextColor = "#cdd6f4";
+          passwordCursorColor = "#89b4fa";
+          passwordInputBackground = "#313244";
+          passwordTextColor = "#cdd6f4";
+          font = "JetBrainsMono Nerd Font";
+        };
+      })
+    ];
+  };
   services.desktopManager.plasma6.enable = true;
 
   # Niri scrollable tiling Wayland compositor (alternative session in SDDM).

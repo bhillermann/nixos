@@ -6,6 +6,9 @@
   ...
 }:
 
+let
+  wallpaper = ../../../assets/space.png;
+in
 {
   imports = [
     ../brendon/core.nix
@@ -183,6 +186,10 @@
     };
   };
 
+  home.file.".cache/noctalia/wallpapers.json".text = builtins.toJSON {
+    defaultWallpaper = "${wallpaper}";
+  };
+
   # Noctalia v5 desktop shell.
   programs.noctalia = {
     enable = true;
@@ -191,6 +198,11 @@
         mode = "dark";
         source = "builtin";
         builtin = "Noctalia";
+      };
+      wallpaper = {
+        enabled = true;
+        fill_mode = "crop";
+        default.path = "${wallpaper}";
       };
       shell = {
         polkit_agent = true;
