@@ -418,6 +418,17 @@
     "TS_DEBUG_FIREWALL_MODE=nftables"
   ];
 
+  # Holman WS5070W: intercept its Weather Underground uploads.
+  services.weather-station = {
+    enable = true;
+    lanInterface = "wlp2s0";
+    dashboard.enable = true; # Grafana at http://macbook:3000 (tailnet only)
+    readers = [
+      "brendon"
+      "hermes"
+    ];
+  };
+
   # List services that you want to enable:
 
   # Enable the OpenSSH daemon.
