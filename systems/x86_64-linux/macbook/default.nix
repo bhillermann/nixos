@@ -422,7 +422,12 @@
   services.weather-station = {
     enable = true;
     lanInterface = "wlp2s0";
-    dashboard.enable = true; # Grafana at http://macbook:3000 (tailnet only)
+    # Grafana, tailnet only: https://macbook.reindeer-themis.ts.net/
+    dashboard = {
+      enable = true;
+      domain = "macbook.reindeer-themis.ts.net";
+      tailscaleServe = true;
+    };
     readers = [
       "brendon"
       "hermes"

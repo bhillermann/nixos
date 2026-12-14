@@ -116,6 +116,25 @@ in
         '';
       };
 
+      domain = lib.mkOption {
+        type = lib.types.str;
+        default = config.networking.hostName;
+        example = "macbook.example.ts.net";
+        description = "Hostname clients use to reach Grafana (sets root_url).";
+      };
+
+      tailscaleServe = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = ''
+          Publish Grafana at https://<domain>/ with `tailscale serve`, using a
+          tailnet TLS certificate. Needed for MagicDNS names: ts.net is HSTS
+          preloaded, so browsers refuse plain http:// to it. Requires HTTPS
+          certificates enabled in the Tailscale admin console; domain must be
+          this machine's full MagicDNS name.
+        '';
+      };
+
       timeZone = lib.mkOption {
         type = lib.types.str;
         default = config.time.timeZone;
@@ -260,6 +279,13 @@ in
         server = {
           http_addr = "0.0.0.0"; # firewall keeps it to tailscale0
           http_port = cfg.dashboard.port;
+          # Absolute links/redirects; otherwise Grafana believes it lives at localhost.
+          domain = cfg.dashboard.domain;
+          root_url =
+            if cfg.dashboard.tailscaleServe then
+              "https://${cfg.dashboard.domain}/"
+            else
+              "http://${cfg.dashboard.domain}:${toString cfg.dashboard.port}/";
         };
         security.secret_key = "$__file{${grafanaData}/secret_key}";
         "auth.anonymous" = {
@@ -318,5 +344,35 @@ in
         fi
       '';
     };
+
+    # tailscaled keeps serve config in its state; this just (re)asserts it.
+    systemd.services.grafana-tailscale-serve =
+      lib.mkIf (cfg.dashboard.enable && cfg.dashboard.tailscaleServe)
+        {
+          description = "Publish Grafana over HTTPS on the tailnet";
+          after = [
+            "tailscaled.service"
+            "grafana.service"
+          ];
+          wants = [ "tailscaled.service" ];
+          wantedBy = [ "multi-user.target" ];
+          path = [ config.services.tailscale.package ];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            Restart = "on-failure";
+            RestartSec = 30;
+            # `serve` waits indefinitely if HTTPS certs are not enabled yet.
+            TimeoutStartSec = "3min";
+          };
+          script = ''
+            # Wait for tailscaled to be logged in.
+            for _ in $(seq 60); do
+              tailscale status >/dev/null 2>&1 && break
+              sleep 2
+            done
+            tailscale serve --bg --https=443 http://127.0.0.1:${toString cfg.dashboard.port}
+          '';
+        };
   };
 }

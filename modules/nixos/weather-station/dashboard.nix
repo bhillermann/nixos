@@ -405,6 +405,14 @@ in
       sql = series ''avg(pressure_hpa) AS "Pressure"'';
       unit = "pressurehpa";
       color = fixed "#B877D9";
+      # A filled area pins the axis to 0; draw a line over a typical range instead.
+      overrides = [
+        (byName "Pressure" [
+          (prop "custom.fillOpacity" 0)
+          (prop "custom.axisSoftMin" 1000)
+          (prop "custom.axisSoftMax" 1025)
+        ])
+      ];
     })
 
     # ── Last 30 days ──
