@@ -92,11 +92,10 @@
         opnix.nixosModules.default
       ];
 
+      # macbook is headless (home server): no compositor or desktop shell.
       systems.hosts.macbook.modules = with inputs; [
         opnix.nixosModules.default
         hermes-agent.nixosModules.default
-        niri.nixosModules.niri
-        noctalia.nixosModules.default
         stylix.nixosModules.stylix
       ];
 
@@ -114,8 +113,8 @@
       systems.hosts.vegetationlink.modules = with inputs; [ opnix.nixosModules.default ];
 
       # Add modules to all homes.
-      # niri HM module is auto-injected by niri's NixOS module on macbook.
-      # noctalia HM module is imported in macbook's home config directly.
+      # niri HM module is auto-injected by niri's NixOS module on lenovo.
+      # noctalia HM module is imported in lenovo's home config directly.
       homes.modules = with inputs; [
         inputs.nixvim.homeModules.nixvim
         opnix.homeManagerModules.default

@@ -11,7 +11,7 @@
     IdleAction = "ignore";
   };
 
-  # Hard-disable every sleep state, whoever asks (Plasma, noctalia, logind).
+  # Hard-disable every sleep state, whoever asks (logind, upower).
   # The suspend hooks in default.nix stay in place but no longer fire.
   systemd.sleep.settings.Sleep = {
     AllowSuspend = "no";

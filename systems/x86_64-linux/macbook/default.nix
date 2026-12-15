@@ -18,45 +18,11 @@
   ];
 
   boot = {
-    plymouth.enable = true;
-    consoleLogLevel = 3;
     initrd = {
-      verbose = false;
       systemd.enable = true;
+      # Kept purely so an attached monitor gets a usable console for recovery.
       kernelModules = [ "i915" ];
     };
-    kernelParams = [
-      "quiet"
-      "splash"
-      "rd.udev.log_level=3"
-      "rd.systemd.show_status=auto"
-    ];
-  };
-
-  # Enable facetime camera
-  hardware.facetimehd = {
-    enable = true;
-    withCalibration = true;
-  };
-
-  hardware.graphics = {
-    enable = true;
-    enable32Bit = true;
-
-    extraPackages = with pkgs; [
-      intel-vaapi-driver
-      libvdpau-va-gl
-    ];
-
-    extraPackages32 = with pkgs.pkgsi686Linux; [
-      intel-vaapi-driver
-    ];
-  };
-
-  environment.sessionVariables = {
-    LIBVA_DRIVER_NAME = "i965";
-    VDPAU_DRIVER = "va_gl";
-    MOZ_DISABLE_RDD_SANDBOX = "1";
   };
 
   # Power management (MacBookPro11,2): spurious wakes were over-armed wake
@@ -164,10 +130,6 @@
   # Enable networking
   networking.networkmanager.enable = true;
 
-  # Enable bluetooth
-  hardware.bluetooth.enable = true;
-  services.blueman.enable = true;
-
   # Broadcom Wi-Fi configuration
   # Enable the open-source firmware extractor
   boot.extraModulePackages = [ config.boot.kernelPackages.broadcom_sta ];
@@ -185,8 +147,6 @@
   nixpkgs.config.allowInsecurePredicate = pkg: lib.getName pkg == "broadcom-sta";
 
   hardware.enableRedistributableFirmware = true;
-
-  services.usbmuxd.enable = true;
 
   # boot.loader.systemd-boot.configuration = 10;
 
@@ -220,57 +180,17 @@
     LC_TIME = "en_AU.UTF-8";
   };
 
-  # Enable the X11 windowing system.
-  # You can disable this if you're only using the Wayland session.
-  services.xserver.enable = false;
+  # Headless: no display manager, compositor or desktop shell. This box runs
+  # lid-closed under a desk, reached over SSH and the tailnet only.
+  console.keyMap = "us";
 
-  # Enable the KDE Plasma Desktop Environment (kept as fallback session).
-  services.displayManager.sddm = {
-    enable = true;
-    wayland.enable = true;
-    theme = "where_is_my_sddm_theme";
-    extraPackages = [
-      (pkgs.where-is-my-sddm-theme.override {
-        themeConfig.General = {
-          background = "${../../../assets/space.png}";
-          backgroundFill = "#1e1e2e";
-          backgroundFillMode = "aspect";
-          basicTextColor = "#cdd6f4";
-          passwordCursorColor = "#89b4fa";
-          passwordInputBackground = "#313244";
-          passwordTextColor = "#cdd6f4";
-          font = "JetBrainsMono Nerd Font";
-        };
-      })
-    ];
-  };
-  services.desktopManager.plasma6.enable = true;
-
-  # Niri scrollable tiling Wayland compositor (alternative session in SDDM).
-  programs.niri.enable = true;
-
-  # Noctalia v5 desktop shell for niri.
-  programs.noctalia = {
-    enable = true;
-    recommendedServices.enable = true;
-  };
-
-  # Stylix system-wide theming (catppuccin mocha).
+  # Stylix still themes the console and terminals (catppuccin mocha).
   stylix = {
     enable = true;
     image = ../../../assets/space.png;
     base16Scheme = "${pkgs.base16-schemes}/share/themes/catppuccin-mocha.yaml";
     polarity = "dark";
   };
-
-  # Configure keymap in X11
-  services.xserver.xkb = {
-    layout = "au";
-    variant = "";
-  };
-
-  # Enable CUPS to print documents.
-  services.printing.enable = true;
 
   # Enable sound with pipewire.
   services.pulseaudio.enable = false;
@@ -288,23 +208,14 @@
     #media-session.enable = true;
   };
 
-  # Enable touchpad support (enabled default in most desktopManager).
-  # services.xserver.libinput.enable = true;
-
+  # CLI only; the GUI went with the desktop.
   programs._1password.enable = true;
-  programs._1password-gui = {
-    enable = true;
-    # Certain features, including CLI integration and system authentication support,
-    # require enabling PolKit integration on some desktop environments (e.g. Plasma).
-    polkitPolicyOwners = [ "brendon" ];
-  };
 
   # List packages installed in system profile.
   environment.systemPackages = with pkgs; [
     git
     vim
     wget
-    xwayland-satellite
   ];
 
   # GitHub PAT for private flake inputs, kept out of git: seed a root-owned
@@ -313,25 +224,6 @@
   nix.extraOptions = ''
     !include /etc/nix/access-tokens.conf
   '';
-
-  # Install firefox.
-  programs.firefox = {
-    enable = true;
-    preferences = {
-      "media.ffmpeg.vaapi.enabled" = true;
-      "media.av1.enabled" = false;
-      "gfx.webrender.all" = true;
-      "widget.dmabuf.force-enabled" = true;
-    };
-    policies = {
-      ExtensionSettings = {
-        "{9a41dee2-b924-4161-a971-7fb35c053a4a}" = {
-          install_url = "https://addons.mozilla.org/firefox/downloads/latest/enhanced-h264ify/latest.xpi";
-          installation_mode = "force_installed";
-        };
-      };
-    };
-  };
 
   programs.nix-ld = {
     enable = true;
@@ -364,20 +256,14 @@
     ];
     linger = true;
     uid = 1000;
-    packages = with pkgs; [
-      kdePackages.kate
-      # thunderbird
-    ];
   };
 
   nix.settings = {
     substituters = [
       "https://nix-community.cachix.org"
-      "https://noctalia.cachix.org"
     ];
     trusted-public-keys = [
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-      "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
     ];
     experimental-features = [
       "nix-command"
