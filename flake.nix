@@ -41,7 +41,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-   # Coding agents (Claude Code, Codex, ...) from numtide's monorepo.
+    # Coding agents (Claude Code, Codex, ...) from numtide's monorepo.
     # No `follows` on nixpkgs: numtide recommends against it so their binary
     # cache keeps hitting (packages are built against their pinned nixpkgs).
     llm-agents.url = "github:numtide/llm-agents.nix";
