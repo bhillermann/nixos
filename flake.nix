@@ -41,7 +41,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-   # Coding agents (Claude Code, Codex, ...) from numtide's monorepo.
+    # Coding agents (Claude Code, Codex, ...) from numtide's monorepo.
     # No `follows` on nixpkgs: numtide recommends against it so their binary
     # cache keeps hitting (packages are built against their pinned nixpkgs).
     llm-agents.url = "github:numtide/llm-agents.nix";
@@ -57,6 +57,9 @@
       url = "github:noctalia-dev/noctalia-greeter";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Hermes Agent (Nous Research). No `follows`: built against its own pinned nixpkgs.
+    hermes-agent.url = "github:NousResearch/hermes-agent";
 
     # Tether: Apple Continuity features (iMessage, clipboard sync, notifications) on Linux.
     tether.url = "github:zackb/tether";
@@ -89,10 +92,10 @@
         opnix.nixosModules.default
       ];
 
+      # macbook is headless (home server): no compositor or desktop shell.
       systems.hosts.macbook.modules = with inputs; [
         opnix.nixosModules.default
-        niri.nixosModules.niri
-        noctalia.nixosModules.default
+        hermes-agent.nixosModules.default
         stylix.nixosModules.stylix
       ];
 
@@ -110,8 +113,8 @@
       systems.hosts.vegetationlink.modules = with inputs; [ opnix.nixosModules.default ];
 
       # Add modules to all homes.
-      # niri HM module is auto-injected by niri's NixOS module on macbook.
-      # noctalia HM module is imported in macbook's home config directly.
+      # niri HM module is auto-injected by niri's NixOS module on lenovo.
+      # noctalia HM module is imported in lenovo's home config directly.
       homes.modules = with inputs; [
         inputs.nixvim.homeModules.nixvim
         opnix.homeManagerModules.default
