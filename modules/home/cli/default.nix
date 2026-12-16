@@ -52,6 +52,7 @@ in
       home.packages = with pkgs; [
         fastfetch
         nnn # terminal file manager
+        tmux
 
         # archives
         zip
