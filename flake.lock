@@ -1440,17 +1440,16 @@
         "opnix": "opnix_2"
       },
       "locked": {
-        "lastModified": 1796876602,
-        "narHash": "sha256-WPmUAcebjswUX49l4IteQwGCgkqX31rblRj5xT16C78=",
+        "lastModified": 1797471290,
+        "narHash": "sha256-GDSqTbJ/7pjq0HmolHlPl574rRDhDY26K4vDvVEHKt0=",
         "owner": "bhillermann",
         "repo": "vicmap-database",
-        "rev": "68492c96f9ba5664c665adc1a12d4f75ea795987",
+        "rev": "64055e93ca6252e477d55854d47bcbcf90e2127f",
         "type": "github"
       },
       "original": {
         "owner": "bhillermann",
         "repo": "vicmap-database",
-        "rev": "68492c96f9ba5664c665adc1a12d4f75ea795987",
         "type": "github"
       }
     },

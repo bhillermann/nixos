@@ -75,7 +75,7 @@
     title-search.url = "github:bhillermann/title-search?ref=refs/tags/v0.9-cli";
 
     # vicmap-database
-    vicmap-database.url = "github:bhillermann/vicmap-database/68492c96f9ba5664c665adc1a12d4f75ea795987";
+    vicmap-database.url = "github:bhillermann/vicmap-database";
 
   };
 

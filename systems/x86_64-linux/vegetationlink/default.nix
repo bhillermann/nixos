@@ -293,6 +293,10 @@ in
       vicmapDatabaseO365AuthSecret = "op://nixos-services/vicmap_database_365_credentials/password";
       vicmapDatabaseTenantId       = "op://nixos-services/vicmap_database_365_credentials/tenant_id";
     };
+    notify = {
+      enable = true;
+      recipients = [ "bhillermann@vegetationlink.com.au" ];
+    };
     operators = [ "brendon" ];
   };
 
