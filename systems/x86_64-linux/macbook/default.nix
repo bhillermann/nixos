@@ -159,6 +159,11 @@
         reference = "op://nixos-services/tailscale_macbook/password";
         mode = "0640";
       };
+      # WPA2 passphrase for the weather station's Wi-Fi (read by hostapd, root).
+      wxApPassword = {
+        reference = "op://nixos-services/wx-station-ap/password";
+        mode = "0600";
+      };
     };
   };
 
@@ -289,6 +294,10 @@
     # requires = [ "${config.systemd.services.opnix-secrets.name}.service" ];
   };
 
+  # hostapd reads the station AP passphrase (opnix) at start. It's started by
+  # the dongle appearing, which at boot is usually before opnix has run.
+  systemd.services.hostapd.after = [ "${config.systemd.services.opnix-secrets.name}.service" ];
+
   # Open ports in the firewall.
   networking.nftables.enable = true;
   networking.firewall = {
@@ -307,7 +316,16 @@
   # Holman WS5070W: intercept its Weather Underground uploads.
   services.weather-station = {
     enable = true;
-    lanInterface = "wlp2s0";
+    stationId = "IYAPEE1";
+    # The station has its own Wi-Fi on a USB dongle (RTL8192CU), so the home
+    # network needs no DNS changes. DNS/DHCP/HTTP are served only on wxap0.
+    accessPoint = {
+      enable = true;
+      macAddress = "e8:94:f6:21:0b:f4"; # dongle's permanent MAC; renamed to wxap0
+      passwordFile = config.services.onepassword-secrets.secretPaths.wxApPassword;
+      uplinkInterface = "wlp2s0"; # NAT the station's NTP etc. out of the home Wi-Fi
+      # station.macAddress = "..."; # from `journalctl -u dnsmasq | grep DHCPACK` after it joins
+    };
     # Grafana, tailnet only: https://macbook.reindeer-themis.ts.net/
     dashboard = {
       enable = true;
