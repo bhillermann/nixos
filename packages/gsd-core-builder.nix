@@ -61,6 +61,14 @@ pkgs.runCommand "gsd-core-${runtime}-${version}"
       cp -a "$HOME/.agents/skills/." "$out/agents-skills/"
     fi
 
+    # The installer bakes an absolute node path into the .js hook commands, but
+    # the bash hooks call bare `node` (under `set -e`, with stderr discarded),
+    # so they fail silently on hosts without node on PATH. Pin our node in
+    # each bash hook right after its shebang.
+    for f in $(grep -rl '^#!/usr/bin/env bash' "$out/config/hooks" --include='*.sh'); do
+      sed -i '1a export PATH="${pkgs.nodejs-slim_22}/bin''${PATH:+:$PATH}"' "$f"
+    done
+
     # The installer stamps per-run state (timestamps / install id), which makes
     # the output non-deterministic. We rebuild from scratch every time, so drop it.
     rm -f "$out/config/gsd-install-state.json" "$out/config/gsd-file-manifest.json"

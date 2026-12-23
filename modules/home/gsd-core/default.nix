@@ -38,11 +38,34 @@ let
   claudeUser = jsonFormat.generate "claude-user-settings.json" config.programs.claude-code.settings;
   codexUser = jsonFormat.generate "codex-user-settings.json" config.programs.codex.settings;
 
-  # Per-tool definitions. Each knows: which CLI it needs 
+  # GSD's workflows (slash-command skills) tell the agent to run bare `node`
+  # hundreds of times (`node "$GSD_TOOLS" …`, `node -e …`) through its shell
+  # tool, so node is a runtime dependency of the CLI itself, not just the hooks.
+  # Wrap the CLI with our node *suffixed* to PATH: a node the user installs
+  # (e.g. nodejs_24 in home.packages) still wins, and we avoid the bin/node
+  # collision that putting node in home.packages ourselves would cause.
+  withNode =
+    pkg:
+    pkgs.symlinkJoin {
+      name = "${pkg.pname or pkg.name}-with-node";
+      inherit (pkg) version;
+      paths = [ pkg ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        for f in $out/bin/*; do
+          wrapProgram "$f" --suffix PATH : ${pkgs.nodejs-slim_22}/bin
+        done
+      '';
+      meta = pkg.meta or { };
+    };
+
+  # Per-tool definitions. Each knows: which CLI it needs
   harnessDefs = {
     "claude-code" = {
       cliEnabled = config.programs.claude-code.enable;
       cliOption = "programs.claude-code.enable";
+      cliModule = "claude-code";
+      cliPackage = pkgs.claude-code;
       package = pkgs.gsd-core-claude;
       configDir = ".claude";
       mutable = "settings.json";
@@ -62,6 +85,8 @@ let
     codex = {
       cliEnabled = config.programs.codex.enable;
       cliOption = "programs.codex.enable";
+      cliModule = "codex";
+      cliPackage = pkgs.codex;
       package = pkgs.gsd-core-codex;
       configDir = ".codex";
       mutable = "config.toml";
@@ -129,6 +154,9 @@ let
             '';
           }
         ];
+
+        # mkDefault: beats HM's option default, loses to an explicit host setting.
+        programs.${def.cliModule}.package = lib.mkDefault (withNode def.cliPackage);
 
         home.file =
           {

@@ -85,6 +85,25 @@
   dev.enable = true;
   programs.claude-code.enable = true;
 
+  # Personal Claude Code settings. These are the top override layer: they win
+  # over GSD's installed settings.json and gsd-core's base defaults.
+  programs.claude-code.settings = {
+    includeCoAuthoredBy = false;
+    model = "opus";
+    tui = "fullscreen";
+    statusLine = {
+      type = "command";
+      command = "bash ${config.home.homeDirectory}/.claude/statusline-command.sh";
+    };
+   enabledPlugins = {
+      "statusline@cc-marketplace" = true;
+    };
+  };
+
+  # GSD files, per tool (each requires the matching programs.<tool>.enable above).
+  gsd-core.claude-code.enable = true;
+  gsd-browser.enable = true;
+
   # enable nixvim
   nixvim.enable = true;
 
