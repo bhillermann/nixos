@@ -77,6 +77,13 @@
     # vicmap-database
     vicmap-database.url = "github:bhillermann/vicmap-database/68492c96f9ba5664c665adc1a12d4f75ea795987";
 
+    # Personal weather station ingest (services.weather-station). Private repo:
+    # needs a GitHub token in access-tokens (see /etc/nix/access-tokens.conf).
+    pws-sync = {
+      url = "github:bhillermann/pws-sync";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
   };
 
   outputs =
@@ -95,6 +102,7 @@
       # macbook is headless (home server): no compositor or desktop shell.
       systems.hosts.macbook.modules = with inputs; [
         opnix.nixosModules.default
+        pws-sync.nixosModules.default
         hermes-agent.nixosModules.default
         stylix.nixosModules.stylix
       ];
