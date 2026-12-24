@@ -324,7 +324,7 @@
       macAddress = "e8:94:f6:21:0b:f4"; # dongle's permanent MAC; renamed to wxap0
       passwordFile = config.services.onepassword-secrets.secretPaths.wxApPassword;
       uplinkInterface = "wlp2s0"; # NAT the station's NTP etc. out of the home Wi-Fi
-      # station.macAddress = "..."; # from `journalctl -u dnsmasq | grep DHCPACK` after it joins
+      station.macAddress = "34:00:8a:e2:3c:a6"; # the WS5070W console; fixed lease 10.77.0.10
     };
     # Grafana, tailnet only: https://macbook.reindeer-themis.ts.net/
     dashboard = {
