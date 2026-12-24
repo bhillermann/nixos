@@ -1034,11 +1034,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798072686,
-        "narHash": "sha256-E17aFtbcQMfvTAKCJzaXIUCDE8AXFnHNcvawLcn/oUQ=",
+        "lastModified": 1798082878,
+        "narHash": "sha256-isPtGOnXtdEDMBdwytXCE9Rc6smYASH8m05JKVGxhIY=",
         "owner": "bhillermann",
         "repo": "pws-sync",
-        "rev": "de416cad6ba71798a5f209390f66a7932c88c743",
+        "rev": "0b63c4fb97f3836a22da8321d8448bcabbd8b646",
         "type": "github"
       },
       "original": {
