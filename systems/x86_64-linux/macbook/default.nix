@@ -297,6 +297,8 @@
   # hostapd reads the station AP passphrase (opnix) at start. It's started by
   # the dongle appearing, which at boot is usually before opnix has run.
   systemd.services.hostapd.after = [ "${config.systemd.services.opnix-secrets.name}.service" ];
+  # wx-alert loads the hermes Telegram secrets (opnix) as credentials.
+  systemd.services.wx-alert.after = [ "${config.systemd.services.opnix-secrets.name}.service" ];
 
   # Open ports in the firewall.
   networking.nftables.enable = true;
@@ -325,6 +327,15 @@
       passwordFile = config.services.onepassword-secrets.secretPaths.wxApPassword;
       uplinkInterface = "wlp2s0"; # NAT the station's NTP etc. out of the home Wi-Fi
       station.macAddress = "34:00:8a:e2:3c:a6"; # the WS5070W console; fixed lease 10.77.0.10
+    };
+    # Telegram message (via the hermes bot) when uploads stop for 15 min,
+    # daily while down, and when they resume. Secrets from hermes.nix.
+    alert = {
+      enable = true;
+      telegram = {
+        botTokenFile = config.services.onepassword-secrets.secretPaths.hermesTelegramToken;
+        chatIdsFile = config.services.onepassword-secrets.secretPaths.hermesTelegramUsers;
+      };
     };
     # Grafana, tailnet only: https://macbook.reindeer-themis.ts.net/
     dashboard = {
