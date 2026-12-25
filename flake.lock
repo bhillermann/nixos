@@ -1027,6 +1027,26 @@
         "type": "github"
       }
     },
+    "pws-sync": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798087014,
+        "narHash": "sha256-rESDO153Up5rADerircWtAzfk5dvIcY3ZJsz+JafSGg=",
+        "owner": "bhillermann",
+        "repo": "pws-sync",
+        "rev": "a7dde00c514eb0b78fa35a3a4b1a9b5a4ef7c821",
+        "type": "github"
+      },
+      "original": {
+        "owner": "bhillermann",
+        "repo": "pws-sync",
+        "type": "github"
+      }
+    },
     "pyproject-build-systems": {
       "inputs": {
         "nixpkgs": [
@@ -1092,6 +1112,7 @@
         "noctalia": "noctalia",
         "noctalia-greeter": "noctalia-greeter",
         "opnix": "opnix",
+        "pws-sync": "pws-sync",
         "snowfall-lib": "snowfall-lib",
         "stylix": "stylix",
         "tether": "tether",
