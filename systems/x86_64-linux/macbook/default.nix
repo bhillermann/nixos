@@ -288,17 +288,13 @@
     authKeyFile = "${config.services.onepassword-secrets.secretPaths.tailscaleAuth}";
   };
 
-  # Force tailscaled to start after opnix runs
-  systemd.services.tailscaled = {
-    after = [ "${config.systemd.services.opnix-secrets.name}.service" ];
-    # requires = [ "${config.systemd.services.opnix-secrets.name}.service" ];
-  };
-
   # hostapd reads the station AP passphrase (opnix) at start. It's started by
   # the dongle appearing, which at boot is usually before opnix has run.
-  systemd.services.hostapd.after = [ "${config.systemd.services.opnix-secrets.name}.service" ];
+  systemd.services.hostapd.after = [ config.systemd.services.opnix-secrets.name ];
   # wx-alert loads the hermes Telegram secrets (opnix) as credentials.
-  systemd.services.wx-alert.after = [ "${config.systemd.services.opnix-secrets.name}.service" ];
+  systemd.services.wx-alert = lib.mkIf config.services.weather-station.alert.enable {
+    after = [ config.systemd.services.opnix-secrets.name ];
+  };
 
   # Open ports in the firewall.
   networking.nftables.enable = true;
@@ -330,8 +326,10 @@
     };
     # Telegram message (via the hermes bot) when uploads stop for 15 min,
     # daily while down, and when they resume. Secrets from hermes.nix.
+    # Off since 2026-12-25: the station is on the home Wi-Fi (the AP dongle is
+    # unreliable), so its uploads bypass this host. Re-enable with a new dongle.
     alert = {
-      enable = true;
+      enable = false;
       telegram = {
         botTokenFile = config.services.onepassword-secrets.secretPaths.hermesTelegramToken;
         chatIdsFile = config.services.onepassword-secrets.secretPaths.hermesTelegramUsers;

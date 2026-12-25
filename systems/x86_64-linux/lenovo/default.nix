@@ -386,12 +386,6 @@
     authKeyFile = "${config.services.onepassword-secrets.secretPaths.tailscaleAuth}";
   };
 
-  # Force tailscaled to start after opnix runs
-  systemd.services.tailscaled = {
-    after = [ "${config.systemd.services.opnix-secrets.name}.service" ];
-    # requires = [ "${config.systemd.services.opnix-secrets.name}.service" ];
-  };
-
   # Open ports in the firewall.
   networking.nftables.enable = true;
   networking.firewall = {
