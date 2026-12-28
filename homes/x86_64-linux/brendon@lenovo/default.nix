@@ -10,6 +10,7 @@
   imports = [
     ../brendon/core.nix
     inputs.noctalia.homeModules.default
+    inputs.umbriel.homeModules.default
   ];
 
   home.packages = with pkgs; [
@@ -56,6 +57,13 @@
   # enable nixvim
   nixvim.enable = true;
 
+  home.pointerCursor = {
+    name = "Adwaita";
+    package = pkgs.adwaita-icon-theme;
+    size = 32;
+    gtk.enable = true;
+  };
+
   stylix.targets.starship.enable = false;
   stylix.fonts.monospace = {
     package = pkgs.nerd-fonts.jetbrains-mono;
@@ -64,137 +72,148 @@
 
 
 
-  # Niri compositor configuration (keybinds, layout, input, startup).
-  programs.niri.settings = {
-    input = {
-      keyboard.xkb.layout = "au";
-      touchpad = {
-        natural-scroll = true;
-        tap = true;
-        dwt = true;
+  # Umbriel compositor configuration.
+  # Keybinds mirror the komorebi + AHK setup from Windows:
+  #   Alt         = focus, workspaces, layouts
+  #   Alt+Shift   = move / send-to
+  #   Ctrl+Alt    = global extras (monitors, apps)
+  #   Super       = launcher (tap), lock, overview
+  programs.umbriel = {
+    enable = true;
+    settings = {
+      general = {
+        autostart = [ "noctalia" ];
+        show_cheatsheet = false;
       };
-    };
 
-    layout = {
-      gaps = 8;
-      center-focused-column = "always";
-      border = {
-        enable = true;
-        width = 2;
-        active.color = lib.mkDefault "#89b4fa";
-        inactive.color = lib.mkDefault "#45475a";
-      };
-      focus-ring.enable = false;
-      preset-column-widths = [
-        { proportion = 7.0 / 8.0; }
-        { proportion = 1.0 / 2.0; }
-        { proportion = 1.0 / 3.0; }
-      ];
-    };
-
-    window-rules = [
-      {
-        geometry-corner-radius = let r = 8.0; in {
-          top-left = r;
-          top-right = r;
-          bottom-left = r;
-          bottom-right = r;
+      input = {
+        keyboard.layout = "au";
+        touchpad = {
+          natural_scroll = true;
+          tap = true;
+          disable_while_typing = true;
         };
-        clip-to-geometry = true;
-      }
-    ];
-
-    prefer-no-csd = true;
-    screenshot-path = "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png";
-
-    spawn-at-startup = [
-      { command = [ "noctalia" ]; }
-    ];
-
-    binds = {
-      "Mod+Return".action.spawn = [ "kitty" ];
-      "Mod+D".action.spawn = [ "fuzzel" ];
-      "Mod+Q".action.close-window = [ ];
-
-      "Mod+H".action.focus-column-left = [ ];
-      "Mod+L".action.focus-column-right = [ ];
-      "Mod+J".action.focus-window-down = [ ];
-      "Mod+K".action.focus-window-up = [ ];
-
-      "Mod+Shift+H".action.move-column-left = [ ];
-      "Mod+Shift+L".action.move-column-right = [ ];
-      "Mod+Shift+J".action.move-window-down = [ ];
-      "Mod+Shift+K".action.move-window-up = [ ];
-
-      "Mod+R".action.switch-preset-column-width = [ ];
-      "Mod+F".action.maximize-column = [ ];
-      "Mod+Shift+F".action.fullscreen-window = [ ];
-
-      "Mod+Space".action.spawn = [ "sh" "-c" "noctalia msg panel-toggle launcher" ];
-      "Mod+Shift+Space".action.switch-focus-between-floating-and-tiling = [ ];
-
-      "Mod+Comma".action.consume-window-into-column = [ ];
-      "Mod+Period".action.expel-window-from-column = [ ];
-
-      "Mod+Tab".action.toggle-overview = [ ];
-      "Mod+I".action.spawn = [ "noctalia" "msg" "panel-toggle" "kenn/keybind-cheatsheet:cheatsheet" ];
-
-      "Mod+1".action.focus-workspace = 1;
-      "Mod+2".action.focus-workspace = 2;
-      "Mod+3".action.focus-workspace = 3;
-      "Mod+4".action.focus-workspace = 4;
-      "Mod+5".action.focus-workspace = 5;
-      "Mod+6".action.focus-workspace = 6;
-      "Mod+7".action.focus-workspace = 7;
-      "Mod+8".action.focus-workspace = 8;
-      "Mod+9".action.focus-workspace = 9;
-
-      "Mod+Shift+1".action.move-column-to-workspace = 1;
-      "Mod+Shift+2".action.move-column-to-workspace = 2;
-      "Mod+Shift+3".action.move-column-to-workspace = 3;
-      "Mod+Shift+4".action.move-column-to-workspace = 4;
-      "Mod+Shift+5".action.move-column-to-workspace = 5;
-      "Mod+Shift+6".action.move-column-to-workspace = 6;
-      "Mod+Shift+7".action.move-column-to-workspace = 7;
-      "Mod+Shift+8".action.move-column-to-workspace = 8;
-      "Mod+Shift+9".action.move-column-to-workspace = 9;
-
-      "Mod+Page_Down".action.focus-workspace-down = [ ];
-      "Mod+Page_Up".action.focus-workspace-up = [ ];
-      "Mod+Shift+Page_Down".action.move-column-to-workspace-down = [ ];
-      "Mod+Shift+Page_Up".action.move-column-to-workspace-up = [ ];
-
-      "Mod+WheelScrollDown" = {
-        action.focus-workspace-down = [ ];
-        cooldown-ms = 150;
-      };
-      "Mod+WheelScrollUp" = {
-        action.focus-workspace-up = [ ];
-        cooldown-ms = 150;
       };
 
-      "Mod+P".action.spawn-sh = [ "noctalia msg screenshot-region" ];
-      "Mod+Shift+P".action.spawn-sh = [ "noctalia msg screenshot-fullscreen pick" ];
-      "Mod+Alt+P".action.spawn-sh = [ "noctalia msg screenshot-fullscreen all" ];
+      layout = {
+        gap = 8;
+        scrolling = {
+          center_focused = "always";
+          default_extent_fraction = 0.85;
+        };
+      };
 
-      "Mod+Shift+E".action.quit = [ ];
-      # Media keys
-      "XF86AudioRaiseVolume".action.spawn-sh = [ "noctalia msg volume-up" ];
-      "XF86AudioLowerVolume".action.spawn-sh = [ "noctalia msg volume-down" ];
-      "XF86AudioMute".action.spawn-sh = [ "noctalia msg volume-mute" ];
-      "XF86AudioPlay".action.spawn-sh = [ "playerctl play-pause" ];
-      "XF86AudioNext".action.spawn-sh = [ "playerctl next" ];
-      "XF86AudioPrev".action.spawn-sh = [ "playerctl previous" ];
-      "XF86MonBrightnessUp".action.spawn-sh = [ "noctalia msg brightness-up" ];
-      "XF86MonBrightnessDown".action.spawn-sh = [ "noctalia msg brightness-down" ];
-      "XF86KbdBrightnessUp".action.spawn = [ "brightnessctl" "-d" "smc::kbd_backlight" "set" "10%+" ];
-      "XF86KbdBrightnessDown".action.spawn = [ "brightnessctl" "-d" "smc::kbd_backlight" "set" "10%-" ];
+      output."eDP-1" = {
+        mode = "2560x1600@60";
+        scale = 1.5;
+      };
 
-      # Pressing the key normally simulates typing '='
-      "Ctrl+Alt+Tab".action.spawn = [ "wtype" "=" ];
+      screenshot = {
+        path = "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png";
+      };
 
-      # Pressing Shift + the key simulates typing '+'
-      "Shift+Ctrl+Alt+Tab".action.spawn = [ "wtype" "+" ];
+      keybinds = {
+        # --- Global extras (Ctrl+Alt) ---
+        "Mod" = "spawn noctalia msg panel-toggle launcher";
+        "Alt+I" = "cheatsheet-toggle";
+        "Ctrl+Alt+Shift+R" = "config-reload";
+
+        # Ctrl+Alt monitor cycling
+        "Ctrl+Alt+H" = "output-focus-previous";
+        "Ctrl+Alt+L" = "output-focus-next";
+
+        # Ctrl+Alt app focus
+        "Ctrl+Alt+F" = "spawn firefox";
+        "Ctrl+Alt+E" = "spawn thunar";
+
+        # --- Windows (Alt) ---
+        "Alt+Q" = "window-close";
+        "Alt+M" = "window-minimize";
+
+        # Focus (Alt + vim)
+        "Alt+H" = "window-focus-left";
+        "Alt+J" = "window-focus-down";
+        "Alt+K" = "window-focus-up";
+        "Alt+L" = "window-focus-right";
+        "Alt+Shift+bracketleft" = "window-focus-previous";
+        "Alt+Shift+bracketright" = "window-focus-next";
+
+        # Move (Alt+Shift + vim)
+        "Alt+Shift+H" = "window-move-left";
+        "Alt+Shift+J" = "window-move-down";
+        "Alt+Shift+K" = "window-move-up";
+        "Alt+Shift+L" = "window-move-right";
+        "Alt+Shift+Return" = "window-swap-next";
+
+        # Tabs / stacking (Alt + arrows)
+        "Alt+Left" = "window-consume-left";
+        "Alt+Right" = "window-consume-right";
+        "Alt+Down" = "window-consume-or-expel-left";
+        "Alt+Up" = "window-consume-or-expel-right";
+        "Alt+bracketleft" = "column-focus-tab-previous";
+        "Alt+bracketright" = "column-focus-tab-next";
+        "Alt+semicolon" = "column-toggle-tabbed";
+
+        # Resize (Alt + =/-)
+        "Alt+equal" = "window-modify-primary-extent 0.05";
+        "Alt+minus" = "window-modify-primary-extent -0.05";
+        "Alt+Shift+equal" = "window-modify-secondary-extent 0.05";
+        "Alt+Shift+minus" = "window-modify-secondary-extent -0.05";
+
+        # Window state
+        "Alt+T" = "window-toggle-floating";
+        "Alt+Shift+F" = "window-toggle-maximize";
+        "Alt+Shift+R" = "spawn umbriel msg config-reload";
+        "Alt+P" = { action = "shortcuts-inhibit-toggle"; allow_when_inhibited = true; repeat = false; };
+        "Alt+X" = "layout-toggle-split";
+
+        # Overview
+        "Alt+Tab" = { action = "window-switcher-hold all"; repeat = false; };
+        "Super+Tab" = "overview-toggle";
+
+        # --- Workspaces (Alt + number) ---
+        "Alt+1" = "workspace-switch --index 1";
+        "Alt+2" = "workspace-switch --index 2";
+        "Alt+3" = "workspace-switch --index 3";
+        "Alt+4" = "workspace-switch --index 4";
+        "Alt+5" = "workspace-switch --index 5";
+        "Alt+6" = "workspace-switch --index 6";
+        "Alt+7" = "workspace-switch --index 7";
+        "Alt+8" = "workspace-switch --index 8";
+        "Alt+Shift+1" = "window-move-to-workspace --index 1";
+        "Alt+Shift+2" = "window-move-to-workspace --index 2";
+        "Alt+Shift+3" = "window-move-to-workspace --index 3";
+        "Alt+Shift+4" = "window-move-to-workspace --index 4";
+        "Alt+Shift+5" = "window-move-to-workspace --index 5";
+        "Alt+Shift+6" = "window-move-to-workspace --index 6";
+        "Alt+Shift+7" = "window-move-to-workspace --index 7";
+        "Alt+Shift+8" = "window-move-to-workspace --index 8";
+
+        # --- Session ---
+        "Super+L" = "session-lock";
+        "Super+Shift+E" = { action = "session-quit"; repeat = false; };
+
+        # --- Screenshots ---
+        "Print" = "screenshot-region";
+        "Super+Print" = "screenshot-output";
+        "Super+Shift+S" = "screenshot-region --copy-to-clipboard";
+
+        # --- Media keys ---
+        "XF86AudioRaiseVolume" = "spawn noctalia msg volume-up";
+        "XF86AudioLowerVolume" = "spawn noctalia msg volume-down";
+        "XF86AudioMute" = "spawn noctalia msg volume-mute";
+        "XF86AudioPlay" = "spawn playerctl play-pause";
+        "XF86AudioNext" = "spawn playerctl next";
+        "XF86AudioPrev" = "spawn playerctl previous";
+        "XF86MonBrightnessUp" = "spawn noctalia msg brightness-up";
+        "XF86MonBrightnessDown" = "spawn noctalia msg brightness-down";
+        "XF86KbdBrightnessUp" = "spawn brightnessctl -d smc::kbd_backlight set 10%+";
+        "XF86KbdBrightnessDown" = "spawn brightnessctl -d smc::kbd_backlight set 10%-";
+
+        # --- Media key swap: = and + ---
+        "Ctrl+Alt+Tab" = "spawn wtype =";
+        "Shift+Ctrl+Alt+Tab" = "spawn wtype +";
+      };
     };
   };
 
@@ -204,7 +223,7 @@
     settings = {
       theme = {
         mode = "dark";
-        source = "builtin";
+        source = lib.mkForce "builtin";
         builtin = "Noctalia";
       };
       shell = {
@@ -242,26 +261,14 @@
         auto_update = "all";
       };
       plugin_settings."kenn/keybind-cheatsheet" = {
-        compositor = "niri";
+        compositor = "umbriel";
         columns = 3;
         show_undescribed = true;
       };
     };
   };
 
-  systemd.user.services.stremio-server = {
-    Unit = {
-      Description = "Stremio streaming server";
-      After = [ "network-online.target" ];
-    };
-    Service = {
-      ExecStart = "${pkgs.nodejs_24}/bin/node ${pkgs.stremio-linux-shell}/libexec/stremio/server.js";
-      Environment = [ "PATH=${pkgs.lib.makeBinPath [ pkgs.ffmpeg pkgs.procps ]}" ];
-      Restart = "on-failure";
-      RestartSec = 5;
-    };
-    Install.WantedBy = [ "default.target" ];
-  };
+  # Stremio 1.3+ bundles the streaming server in the main binary; no separate service needed.
 
   services.udiskie = {
     enable = true;

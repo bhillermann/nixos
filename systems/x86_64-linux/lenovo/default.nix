@@ -24,9 +24,6 @@
   boot.initrd.luks.devices."luks-ec7d83b0-dbc5-4e46-acf3-791cccbbc4e9".crypttabExtraOpts = [ "tpm2-device=auto" ];
   security.tpm2.enable = true;
 
-  # use latest kernal package
-  boot.kernelPackages = pkgs.linuxPackages_latest;
-
   # Dell UD22 dock: second video output uses a DL-6000 DisplayLink chip that
   # needs the proprietary driver + EVDI virtual-display kernel module.
   services.xserver.videoDrivers = [ "displaylink" "modesetting" ];
@@ -41,8 +38,6 @@
     plymouth.enable = true;
     consoleLogLevel = 0;
     initrd = {
-      verbose = false;
-      systemd.enable = true;
       kernelModules = [ "i915" ];
     };
     kernelParams = [
@@ -67,12 +62,14 @@
       # ignores flake-declared substituters for untrusted invocations, so pin it
       # here to avoid compiling codex from source.
       "https://cache.numtide.com"
-      "https://niri.cachix.org"
+      # noctalia.cachix.org also serves umbriel packages.
+      "https://noctalia.cachix.org"
     ];
     trusted-public-keys = [
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+      # niri cache key kept for reference; umbriel uses noctalia.cachix.org.
       "niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964="
     ];
     experimental-features = [
@@ -130,6 +127,13 @@
   # services.desktopManager.plasma6.enable = true;
   services.displayManager.noctalia-greeter = {
     enable = true;
+    cursorTheme.package = pkgs.adwaita-icon-theme;
+  };
+
+  # Greeter cursor size: greetd's environment sets XCURSOR_SIZE for the login screen.
+  systemd.services.greetd.environment = {
+    XCURSOR_THEME = "Adwaita";
+    XCURSOR_SIZE = "32";
   };
 
   # XDG Desktop Portal: required for file-chooser dialogs in browsers on Wayland.
@@ -139,17 +143,63 @@
     config.common.default = [ "gtk" ];
   };
 
-  # Niri scrollable tiling Wayland compositor.
-  programs.niri.enable = true;
-  programs.niri.package = inputs.niri.packages.${pkgs.stdenv.hostPlatform.system}.niri-unstable;
+  # Umbriel Wayland compositor (noctalia's companion compositor).
+  programs.umbriel.enable = true;
 
-  # Disable niri's polkit service so noctalia can handle it
-  systemd.user.services.niri-flake-polkit.enable = false;
-
-  # Noctalia v5 desktop shell for niri.
+  # Noctalia v5 desktop shell for umbriel.
   programs.noctalia = {
     enable = true;
     recommendedServices.enable = true;
+  };
+
+  # Kanata: keyboard remapper — same config as Windows (kanata.kbd).
+  #   Caps          tap = Esc, hold = Ctrl
+  #   Both Shifts   pressed together = Caps Lock
+  #   Space         tap = space, hold = nav layer:
+  #                   H J K L  arrows        B / W  word back / forward
+  #                   0 / 4    Home / End    U / D  Page Up / Page Down
+  #                   X        Delete (Shift+X = Backspace)
+  services.kanata = {
+    enable = true;
+    keyboards.lenovo = {
+      extraDefCfg = ''
+        process-unmapped-keys yes
+        concurrent-tap-hold yes
+      '';
+      config = ''
+        (defvar
+          caps-hold 200
+          space-hold 500
+          typing-idle 150
+        )
+
+        (defsrc
+          caps spc lsft rsft
+          h j k l b w 0 4 u d x
+        )
+
+        (defalias
+          cap (tap-hold-press 200 $caps-hold esc lctl)
+          spc (tap-hold-release 200 $space-hold spc (layer-while-held nav)
+                (require-prior-idle $typing-idle))
+          del (fork del bspc (lsft rsft))
+        )
+
+        (defchordsv2
+          (lsft rsft) caps 50 first-release ()
+        )
+
+        (deflayer base
+          @cap @spc lsft rsft
+          h    j    k    l    b    w    0    4    u    d    x
+        )
+
+        (deflayer nav
+          @cap _    lsft rsft
+          left down up   rght C-left C-rght home end pgup pgdn @del
+        )
+      '';
+    };
   };
 
   # Stylix system-wide theming (catppuccin mocha).
@@ -341,7 +391,6 @@
     git
     vim
     wget
-    xwayland-satellite
     sbctl
     libimobiledevice
     ifuse

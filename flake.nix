@@ -3,7 +3,7 @@
 
   inputs = {
     # NixOS official package source, using the nixos-26.05 branch here
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     # Unstable for a few packages that move faster than the release (see overlays/).
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixos-wsl.url = "github:nix-community/NixOS-WSL/main";
@@ -13,13 +13,13 @@
 
     # home-manager, user for managing user configuration
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # nixvim: configure neovim in nix
     nixvim = {
-      url = "github:nix-community/nixvim/nixos-26.05";
+      url = "github:nix-community/nixvim/nixos-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -37,7 +37,7 @@
 
     # stylix: system level theming for nix
     stylix = {
-      url = "github:danth/stylix/release-26.05";
+      url = "github:danth/stylix/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -46,9 +46,9 @@
     # cache keeps hitting (packages are built against their pinned nixpkgs).
     llm-agents.url = "github:numtide/llm-agents.nix";
 
-    # Niri scrollable tiling Wayland compositor.
-    # No `follows` on nixpkgs: niri-flake recommends against it for binary cache hits.
-    niri.url = "github:sodiboo/niri-flake";
+    # Umbriel Wayland compositor (noctalia's companion compositor).
+    # No `follows` on nixpkgs: keeps binary cache hits from noctalia.cachix.org.
+    umbriel.url = "github:noctalia-dev/umbriel/cachix";
 
     # Noctalia v5 desktop shell (bars, launcher, notifications, lock screen).
     # No `follows` on nixpkgs: keeps binary cache hits from noctalia.cachix.org.
@@ -110,7 +110,7 @@
       systems.hosts.lenovo.modules = with inputs; [
         lanzaboote.nixosModules.lanzaboote
         opnix.nixosModules.default
-        niri.nixosModules.niri
+        umbriel.nixosModules.default
         noctalia.nixosModules.default
         noctalia-greeter.nixosModules.default
         stylix.nixosModules.stylix
@@ -121,7 +121,6 @@
       systems.hosts.vegetationlink.modules = with inputs; [ opnix.nixosModules.default ];
 
       # Add modules to all homes.
-      # niri HM module is auto-injected by niri's NixOS module on lenovo.
       # noctalia HM module is imported in lenovo's home config directly.
       homes.modules = with inputs; [
         inputs.nixvim.homeModules.nixvim
