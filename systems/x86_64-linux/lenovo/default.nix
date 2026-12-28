@@ -127,7 +127,7 @@
   # services.desktopManager.plasma6.enable = true;
   services.displayManager.noctalia-greeter = {
     enable = true;
-    cursorTheme.package = pkgs.adwaita-icon-theme;
+    settings.cursor.path = pkgs.adwaita-icon-theme;
   };
 
   # Greeter cursor size: greetd's environment sets XCURSOR_SIZE for the login screen.

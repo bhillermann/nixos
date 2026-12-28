@@ -43,7 +43,7 @@
 
   # Personal Claude Code settings.
   programs.claude-code.settings = {
-    model = "claude-opus-4-6[1m]";
+    model = "opus";
     statusLine = {
       type = "command";
       command = "bash ${config.home.homeDirectory}/.claude/statusline-command.sh";
@@ -99,7 +99,7 @@
         gap = 8;
         scrolling = {
           center_focused = "always";
-          default_extent_fraction = 0.85;
+          default_extent_fraction = 0.9;
         };
       };
 
@@ -115,6 +115,7 @@
       keybinds = {
         # --- Global extras (Ctrl+Alt) ---
         "Mod" = "spawn noctalia msg panel-toggle launcher";
+        "Mod+Return" = "spawn kitty";
         "Alt+I" = "cheatsheet-toggle";
         "Ctrl+Alt+Shift+R" = "config-reload";
 
