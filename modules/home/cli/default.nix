@@ -170,7 +170,8 @@ in
       # starship - an customizable prompt for any shell
       programs.starship = {
         enable = true;
-        settings = {
+        # Default, so a host can swap in its own prompt.
+        settings = lib.mkDefault {
           format = "[](red)$os$username$hostname[](bg:peach fg:red)$directory[](bg:yellow fg:peach)$git_branch$git_status[](fg:yellow bg:green)$c$rust$golang$nodejs$php$java$kotlin$haskell$python[](fg:green bg:sapphire)$conda[](fg:sapphire bg:lavender)$time[ ](fg:lavender)$cmd_duration$line_break$character";
           palette = "catppuccin_mocha";
           command_timeout = 500;

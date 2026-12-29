@@ -64,7 +64,80 @@
     gtk.enable = true;
   };
 
-  stylix.targets.starship.enable = false;
+  # Noctalia recolours these at runtime from the wallpaper; Stylix keeps fonts, icons and cursor.
+  stylix.targets = {
+    starship.enable = false;
+    bat.enable = false;
+    fzf.enable = false;
+    alacritty.colors.enable = false;
+    gnome.polarity.enable = false;
+    gtk.colors.enable = false;
+    kitty.colors.enable = false;
+    nixvim.enable = false;
+    noctalia.colors.enable = false;
+    noctalia.polarity.enable = false;
+  };
+
+  # Noctalia writes the included files. The lines must match what its apply scripts look for,
+  # otherwise they try to edit these read-only configs.
+  programs.kitty.extraConfig = "include themes/noctalia.conf";
+  programs.alacritty.settings.general.import = [ "~/.config/alacritty/themes/noctalia.toml" ];
+  programs.umbriel.settings.include.optional.files = [ "noctalia.toml" ];
+  xdg.configFile."gtk-3.0/gtk.css".text = ''@import url("noctalia.css");'';
+  xdg.configFile."gtk-4.0/gtk.css".text = ''@import url("noctalia.css");'';
+  gtk = {
+    enable = true;
+    theme = {
+      package = pkgs.adw-gtk3;
+      name = "adw-gtk3";
+    };
+    gtk4.theme = null;
+  };
+
+  # Home Manager resets the GTK theme to the light variant; have Noctalia set it again.
+  home.activation.noctaliaTemplates = lib.hm.dag.entryAfter [ "dconfSettings" "linkGeneration" ] ''
+    run env XDG_RUNTIME_DIR="/run/user/$(id -u)" \
+      ${lib.getExe config.programs.noctalia.package} msg templates-apply || true
+  '';
+
+  # Terminal tools use the terminal's own 16 colours, so they follow it without templates.
+  programs.bat.config.theme = "ansi";
+  programs.fzf.defaultOptions = [ "--color=16" ];
+  programs.starship.settings =
+    let
+      languages = [ "c" "rust" "golang" "nodejs" "php" "java" "kotlin" "haskell" ];
+    in
+    {
+      format = "$username$hostname$directory$git_branch${lib.concatMapStrings (l: "$" + l) languages}$python$conda$time$cmd_duration$line_break$character";
+      command_timeout = 500;
+      scan_timeout = 50;
+      username.format = "[$user]($style) ";
+      username.style_user = "yellow";
+      hostname.format = "[@$hostname]($style) ";
+      hostname.style = "yellow";
+      directory.format = "[$path]($style) ";
+      directory.style = "bold blue";
+      directory.truncation_length = 3;
+      git_branch.format = "[$symbol$branch]($style) ";
+      git_branch.style = "purple";
+      python.format = "[$symbol($version)( \\($virtualenv\\))]($style) ";
+      python.style = "green";
+      conda.format = "[$symbol$environment]($style) ";
+      conda.style = "cyan";
+      time.disabled = false;
+      time.format = "[$time]($style) ";
+      time.style = "white";
+      time.time_format = "%R";
+      cmd_duration.format = "[$duration]($style) ";
+      cmd_duration.style = "yellow";
+      character.success_symbol = "[❯](green)";
+      character.error_symbol = "[❯](red)";
+    }
+    // lib.genAttrs languages (_: {
+      format = "[$symbol($version)]($style) ";
+      style = "green";
+    });
+
   stylix.fonts.monospace = {
     package = pkgs.nerd-fonts.jetbrains-mono;
     name = "JetBrainsMono Nerd Font";
@@ -222,11 +295,19 @@
   programs.noctalia = {
     enable = true;
     settings = {
+      # Defaults only: choices made in Noctalia's settings or wallpaper picker override these.
       theme = {
         mode = "dark";
-        source = lib.mkForce "builtin";
-        builtin = "Noctalia";
+        source = "wallpaper";
+        wallpaper_scheme = "m3-fruit-salad";
+        # Keep red/green recognisable in diffs whatever the wallpaper.
+        terminal_colors = "standard";
+        templates = {
+          enable_builtin_templates = true;
+          builtin_ids = [ "alacritty" "gtk3" "gtk4" "kitty" "umbriel" ];
+        };
       };
+      wallpaper.directory = "${config.home.homeDirectory}/Pictures/Wallpapers";
       shell = {
         polkit_agent = true;
         clipboard_enabled = true;
