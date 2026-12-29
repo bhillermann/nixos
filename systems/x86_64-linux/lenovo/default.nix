@@ -232,9 +232,13 @@
   boot.resumeDevice = "/dev/mapper/luks-ec7d83b0-dbc5-4e46-acf3-791cccbbc4e9";
   services.logind.settings.Login = {
     HandleLidSwitch = "suspend-then-hibernate";
-    HandleLidSwitchExternalPower = "suspend";
+    HandleLidSwitchExternalPower = "suspend-then-hibernate";
   };
-  systemd.sleep.settings.Sleep.HibernateDelaySec = "2h";
+  systemd.sleep.settings.Sleep = {
+    HibernateDelaySec = "2h";
+    # Stay suspended on the charger; still hibernates if unplugged mid-sleep.
+    HibernateOnACPower = "no";
+  };
 
   # After resume, DNS lookups jam all nsncd workers for ~10s and the lockscreen's passwd lookup queues behind them.
   systemd.services.nscd.environment.NSNCD_IGNORE_HOSTS = "true";

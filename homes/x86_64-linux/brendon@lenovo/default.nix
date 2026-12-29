@@ -254,8 +254,15 @@
           lock = { timeout = 300; action = "lock"; enabled = true; };
           "screen-off" = { timeout = 330; locked_timeout = 30; action = "screen_off"; enabled = true; };
           # Native suspend action runs plain `systemctl suspend`; go through the lid path instead.
-          suspend = { timeout = 600; locked_timeout = 300; action = "command"; command = "systemctl suspend-then-hibernate"; };
+          # No idle sleep on the charger.
+          suspend = { timeout = 600; locked_timeout = 300; action = "command"; command = "systemd-ac-power || systemctl suspend-then-hibernate"; };
         };
+      };
+      # Follow the charger; overrides a hand-picked profile on each plug/unplug.
+      hooks = {
+        battery_charging = "noctalia msg power-set balanced";
+        battery_plugged = "noctalia msg power-set balanced";
+        battery_discharging = "noctalia msg power-set power-saver";
       };
       plugins = {
         enabled = [ "kenn/keybind-cheatsheet" ];
