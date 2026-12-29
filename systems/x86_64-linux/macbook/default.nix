@@ -164,6 +164,15 @@
         reference = "op://nixos-services/wx-station-ap/password";
         mode = "0600";
       };
+      # Select.live login for the SP PRO collector (loaded by systemd as root).
+      selectLiveUsername = {
+        reference = "op://nixos-services/select_live/username";
+        mode = "0600";
+      };
+      selectLivePassword = {
+        reference = "op://nixos-services/select_live/password";
+        mode = "0600";
+      };
     };
   };
 
@@ -345,6 +354,16 @@
       "brendon"
       "hermes"
     ];
+  };
+
+  # Selectronic SP PRO: record readings through Select.live (read-only).
+  services.sp-pro = {
+    enable = true;
+    usernameFile = config.services.onepassword-secrets.secretPaths.selectLiveUsername;
+    passwordFile = config.services.onepassword-secrets.secretPaths.selectLivePassword;
+    secretsService = config.systemd.services.opnix-secrets.name;
+    dashboard.enable = true; # in the weather station's Grafana
+    readers = [ "brendon" ];
   };
 
   # List services that you want to enable:
