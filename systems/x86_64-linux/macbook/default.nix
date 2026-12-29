@@ -299,7 +299,9 @@
 
   # hostapd reads the station AP passphrase (opnix) at start. It's started by
   # the dongle appearing, which at boot is usually before opnix has run.
-  systemd.services.hostapd.after = [ config.systemd.services.opnix-secrets.name ];
+  systemd.services.hostapd = lib.mkIf config.services.weather-station.accessPoint.enable {
+    after = [ config.systemd.services.opnix-secrets.name ];
+  };
   # wx-alert loads the hermes Telegram secrets (opnix) as credentials.
   systemd.services.wx-alert = lib.mkIf config.services.weather-station.alert.enable {
     after = [ config.systemd.services.opnix-secrets.name ];
@@ -320,14 +322,33 @@
     "TS_DEBUG_FIREWALL_MODE=nftables"
   ];
 
+  # USB Ethernet adapter to the router. Named by MAC, whichever port it is in
+  # (replug it, or reboot, for the name to apply).
+  systemd.network.links."10-lan0" = {
+    matchConfig.PermanentMACAddress = "38:4b:70:f0:07:6c";
+    linkConfig.Name = "lan0";
+  };
+  # Wi-Fi stays up as a backup on the same subnet. Answer ARP only for an
+  # interface's own address; otherwise lan0's DNS traffic can arrive on wlp2s0,
+  # where the firewall drops it.
+  boot.kernel.sysctl = {
+    "net.ipv4.conf.all.arp_ignore" = 1;
+    "net.ipv4.conf.all.arp_announce" = 2;
+  };
+
   # Holman WS5070W: intercept its Weather Underground uploads.
   services.weather-station = {
     enable = true;
     stationId = "IYAPEE1";
-    # The station has its own Wi-Fi on a USB dongle (RTL8192CU), so the home
-    # network needs no DNS changes. DNS/DHCP/HTTP are served only on wxap0.
+    # The Starlink router forwards the LAN's DNS to this host (custom DNS =
+    # lan0's address, 192.168.1.234 on 2026-12-30), so the whole house depends on
+    # it. Starlink can't reserve addresses: if lan0's changes, update the custom
+    # DNS. To undo, set the router's DNS back to automatic.
+    lanInterface = "lan0";
+    # The station's own Wi-Fi: off, its RTL8192CU dongle is unreliable. For a new
+    # dongle, set its MAC, enable this and remove lanInterface.
     accessPoint = {
-      enable = true;
+      enable = false;
       macAddress = "e8:94:f6:21:0b:f4"; # dongle's permanent MAC; renamed to wxap0
       passwordFile = config.services.onepassword-secrets.secretPaths.wxApPassword;
       uplinkInterface = "wlp2s0"; # NAT the station's NTP etc. out of the home Wi-Fi
@@ -335,10 +356,8 @@
     };
     # Telegram message (via the hermes bot) when uploads stop for 15 min,
     # daily while down, and when they resume. Secrets from hermes.nix.
-    # Off since 2026-12-25: the station is on the home Wi-Fi (the AP dongle is
-    # unreliable), so its uploads bypass this host. Re-enable with a new dongle.
     alert = {
-      enable = false;
+      enable = true;
       telegram = {
         botTokenFile = config.services.onepassword-secrets.secretPaths.hermesTelegramToken;
         chatIdsFile = config.services.onepassword-secrets.secretPaths.hermesTelegramUsers;
