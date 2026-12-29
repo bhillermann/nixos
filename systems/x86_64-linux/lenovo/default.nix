@@ -154,6 +154,7 @@
 
   # Kanata: keyboard remapper — same config as Windows (kanata.kbd).
   #   Caps          tap = Esc, hold = Ctrl
+  #   Esc           ` / ~ (that key is failing; use Caps for Esc)
   #   Both Shifts   pressed together = Caps Lock
   #   Space         tap = space, hold = nav layer:
   #                   H J K L  arrows        B / W  word back / forward
@@ -174,7 +175,7 @@
         )
 
         (defsrc
-          caps spc lsft rsft
+          esc caps spc lsft rsft
           h j k l b w 0 4 u d x
         )
 
@@ -190,17 +191,20 @@
         )
 
         (deflayer base
-          @cap @spc lsft rsft
+          grv @cap @spc lsft rsft
           h    j    k    l    b    w    0    4    u    d    x
         )
 
         (deflayer nav
-          @cap _    lsft rsft
+          _   @cap _    lsft rsft
           left down up   rght C-left C-rght home end pgup pgdn @del
         )
       '';
     };
   };
+
+  # Restarting kanata mid-session can leave a held key stuck; pick up changes on reboot instead.
+  systemd.services.kanata-lenovo.restartIfChanged = false;
 
   # Stylix system-wide theming (catppuccin mocha).
   stylix = {
